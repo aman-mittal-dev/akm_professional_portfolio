@@ -1,0 +1,4 @@
+-r base.txt
+
+# gunicorn is a Linux deployment server. Do not install this file on Windows.
+gunicorn>=23,<24

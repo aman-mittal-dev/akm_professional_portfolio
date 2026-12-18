@@ -1,0 +1,1368 @@
+status: exited
+stdout file: /tmp/figaro-73df985968ff598e/runtime/tool-output/5325/bash/1/stdout (78697 bytes)
+stderr file: /tmp/figaro-73df985968ff598e/runtime/tool-output/5325/bash/1/stderr (0 bytes)
+exit code: 0
+
+OUTPUT TRUNCATED: the head-and-tail previews below are INCOMPLETE; the middle is omitted. Complete output is saved at the stdout/stderr paths above. If your task depends on omitted content, you MUST use `read` on the relevant file and follow its continuation offsets through the required content before generating or changing code. Do not guess or infer omitted content from the preview. Reading with bash again can truncate again.
+
+--- stdout (head + tail; full output in file above) ---
+--- src/components/About.tsx ---
+const PROFILE_ROWS = [
+  { label: 'Role', value: 'Python Backend Developer' },
+  { label: 'Primary Language', value: 'Python' },
+  { label: 'Backend', value: 'Django / DRF / FastAPI' },
+  { label: 'Databases', value: 'PostgreSQL / SQL / Redis' },
+  { label: 'Infrastructure', value: 'Docker / AWS / Linux' },
+  { label: 'API', value: 'REST / JWT / OAuth2 / Webhooks' },
+];
+
+const INTERESTS = [
+  'Designing REST APIs with clean resource models',
+  'Authentication and authorization architecture',
+  'Database schema design and query optimization',
+  'Third-party API integrations and webhooks',
+  'Backend system architecture',
+  'Performance profiling and optimization',
+  'Background job processing with Celery',
+  'Debugging complex production issues',
+  'Researching technical approaches and trade-offs',
+  'Building maintainable, well-tested backend systems',
+];
+
+export default function About() {
+  return (
+    <section id="about" style={{ padding: '6rem 0', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
+        {/* Section header */}
+        <div style={{ marginBottom: '3.5rem' }}>
+          <p className="section-label" style={{ marginBottom: '0.75rem' }}>About</p>
+          <h2 style={{
+            fontFamily: 'Outfit, sans-serif', fontWeight: 700,
+            fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
+            letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+            maxWidth: 560,
+          }}>
+            Engineering-focused backend developer
+          </h2>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 320px',
+          gap: '4rem',
+          alignItems: 'start',
+        }} className="about-grid">
+
+          {/* Left: content blocks */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '2.5rem' }}>
+            <AboutBlock
+              title="Who I Am"
+              number="01"
+              content="I'm a Python backend developer focused on building reliable, well-structured backend systems. I work primarily with Django, Django REST Framework, Flask, and FastAPI to design APIs, model databases, implement authentication, and integrate services."
+            />
+            <AboutBlock
+              title="How I Work"
+              number="02"
+              content="I approach backend work methodically — I research the problem before writing code, consider the trade-offs between approaches, and try to understand why a particular solution is the right one before committing to it. I write tested, documented, and maintainable code. When something breaks in production, I investigate the root cause rather than applying a quick patch."
+            />
+            <AboutBlock
+              title="What I Enjoy Building"
+              number="03"
+              content={null}
+              list={INTERESTS}
+            />
+          </div>
+
+          {/* Right: profile card */}
+          <div style={{ position: 'sticky', top: '5rem' }}>
+            <ProfileCard />
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 900px) {
+          .about-grid { grid-template-columns: 1fr !important; gap: 2.5rem !important; }
+        }
+      `}</style>
+    </section>
+  );
+}
+
+function AboutBlock({ title, number, content, list }: {
+  title: string; number: string;
+  content: string | null; list?: string[];
+}) {
+  return (
+    <div style={{ display: 'flex', gap: '1.5rem' }}>
+      <div style={{
+        fontFamily: 'JetBrains Mono, monospace',
+        fontSize: '0.65rem', fontWeight: 500,
+        color: 'var(--color-primary)', opacity: 0.6,
+        paddingTop: '0.25rem', minWidth: 28,
+      }}>
+        {number}
+      </div>
+      <div>
+        <h3 style={{
+          fontFamily: 'Outfit, sans-serif', fontWeight: 600,
+          fontSize: '1.1rem', color: 'var(--color-foreground)',
+          marginBottom: '0.875rem', letterSpacing: '-0.01em',
+        }}>
+          {title}
+        </h3>
+        {content && (
+          <p style={{ color: 'var(--color-secondary-foreground)', lineHeight: 1.75, fontSize: '0.925rem' }}>
+            {content}
+          </p>
+        )}
+        {list && (
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+            {list.map(item => (
+              <li key={item} style={{ display: 'flex', alignItems: 'flex-start', gap: '0.625rem', color: 'var(--color-secondary-foreground)', fontSize: '0.9rem', lineHeight: 1.5 }}>
+                <span style={{ color: 'var(--color-primary)', marginTop: '0.3rem', flexShrink: 0 }}>
+                  <CheckIcon size={12} />
+                </span>
+                {item}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function ProfileCard() {
+  return (
+    <div style={{
+      background: 'var(--color-card)',
+      border: '1px solid var(--color-border)',
+      borderRadius: 10,
+      overflow: 'hidden',
+    }}>
+      {/* Card header */}
+      <div style={{
+        padding: '1.25rem 1.5rem',
+        borderBottom: '1px solid var(--color-border)',
+        background: 'rgba(56, 189, 248, 0.04)',
+      }}>
+        <p style={{
+          fontFamily: 'JetBrains Mono, monospace',
+          fontSize: '0.65rem', color: 'var(--color-primary)',
+          letterSpacing: '0.1em', textTransform: 'uppercase', marginBottom: '0.375rem',
+        }}>
+          developer_profile.json
+        </p>
+        <div style={{ display: 'flex', gap: '0.375rem' }}>
+          {['#f87171', '#fbbf24', '#34d399'].map(c => (
+            <div key={c} style={{ width: 8, height: 8, borderRadius: '50%', background: c, opacity: 0.7 }} />
+          ))}
+        </div>
+      </div>
+
+      {/* Profile rows */}
+      <div style={{ padding: '0.25rem 0' }}>
+        {PROFILE_ROWS.map((row, i) => (
+          <div
+            key={row.label}
+            style={{
+              display: 'grid',
+              gridTemplateColumns: '120px 1fr',
+              gap: '0.5rem',
+              padding: '0.75rem 1.5rem',
+              borderBottom: i < PROFILE_ROWS.length - 1 ? '1px solid rgba(26, 37, 64, 0.5)' : 'none',
+              alignItems: 'start',
+            }}
+          >
+            <span style={{
+              fontFamily: 'JetBrains Mono, monospace',
+              fontSize: '0.65rem', color: 'var(--color-muted-foreground)',
+              letterSpacing: '0.03em', paddingTop: '0.1rem',
+            }}>
+              {row.label}
+            </span>
+            <span style={{
+              fontFamily: 'Inter, sans-serif',
+              fontSize: '0.825rem', color: 'var(--color-foreground)',
+              fontWeight: 500, lineHeight: 1.4,
+            }}>
+              {row.value}
+            </span>
+          </div>
+        ))}
+      </div>
+
+      {/* Footer */}
+      <div style={{
+        padding: '1rem 1.5rem',
+        borderTop: '1px solid var(--color-border)',
+        display: 'flex', gap: '0.5rem', flexWrap: 'wrap',
+      }}>
+        <span style={{
+          display: 'inline-flex', alignItems: 'center', gap: '0.375rem',
+          fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem',
+          color: 'var(--color-success)', opacity: 0.9,
+        }}>
+          <span style={{ width: 5, height: 5, borderRadius: '50%', background: 'var(--color-success)', display: 'inline-block' }} />
+          Open to opportunities
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function CheckIcon({ size = 14 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 6 9 17 4 12" />
+    </svg>
+  );
+}
+--- src/components/Contact.tsx ---
+import { useState } from 'react';
+
+const CONTACT_LINKS = [
+  {
+    icon: <EmailIcon />,
+    label: 'Email',
+    value: 'hello@example.com',
+    href: 'mailto:hello@example.com',
+  },
+  {
+    icon: <LinkedInIcon />,
+    label: 'LinkedIn',
+    value: 'linkedin.com/in/yourprofile',
+    href: 'https://linkedin.com',
+  },
+  {
+    icon: <GitHubIcon />,
+    label: 'GitHub',
+    value: 'github.com/yourprofile',
+    href: 'https://github.com',
+  },
+  {
+    icon: <UpworkIcon />,
+    label: 'Upwork',
+    value: 'upwork.com/yourprofile',
+    href: 'https://upwork.com',
+  },
+];
+
+export default function Contact() {
+  const [form, setForm] = useState({ name: '', email: '', message: '' });
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSent(true);
+    setForm({ name: '', email: '', message: '' });
+  };
+
+  return (
+    <section id="contact" style={{ padding: '6rem 0', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
+        <div style={{ marginBottom: '3.5rem' }}>
+          <p className="section-label" style={{ marginBottom: '0.75rem' }}>Contact</p>
+          <h2 style={{
+            fontFamily: 'Outfit, sans-serif', fontWeight: 700,
+            fontSize: 'clamp(1.75rem, 3.5vw, 2.75rem)',
+            letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+          }}>
+            Let's Build Something Reliable.
+          </h2>
+          <p style={{ color: 'var(--color-muted-foreground)', fontSize: '0.925rem', marginTop: '0.75rem', maxWidth: 480 }}>
+            Available for backend engineering roles, freelance contracts, and technical consultations.
+          </p>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr',
+          gap: '3rem',
+          alignItems: 'start',
+        }} className="contact-grid">
+
+          {/* Left: contact info */}
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+            {CONTACT_LINKS.map(link => (
+              <a
+                key={link.label}
+                href={link.href}
+                target={link.href.startsWith('mailto') ? undefined : '_blank'}
+                rel="noopener noreferrer"
+                style={{
+                  display: 'flex', gap: '1rem', alignItems: 'center',
+                  padding: '1rem 1.25rem',
+                  background: 'var(--color-card)',
+                  border: '1px solid var(--color-border)',
+                  borderRadius: 8, textDecoration: 'none',
+                  transition: 'border-color 0.2s, background 0.2s',
+                }}
+                onMouseEnter={e => {
+                  e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.3)';
+                  e.currentTarget.style.background = 'rgba(56, 189, 248, 0.03)';
+                }}
+                onMouseLeave={e => {
+                  e.currentTarget.style.borderColor = 'var(--color-border)';
+                  e.currentTarget.style.background = 'var(--color-card)';
+                }}
+              >
+                <div style={{ color: 'var(--color-primary)', flexShrink: 0 }}>
+                  {link.icon}
+                </div>
+                <div>
+                  <p style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.6rem', color: 'var(--color-muted-foreground)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '0.2rem' }}>
+                    {link.label}
+                  </p>
+                  <p style={{ fontSize: '0.875rem', color: 'var(--color-foreground)', fontWeight: 500 }}>
+                    {link.value}
+                  </p>
+                </div>
+                <div style={{ marginLeft: 'auto', color: 'var(--color-muted-foreground)' }}>
+                  <ArrowUpRight size={14} />
+                </div>
+              </a>
+            ))}
+
+            {/* Availability note */}
+            <div style={{
+              padding: '1rem 1.25rem',
+              background: 'rgba(52, 211, 153, 0.05)',
+              border: '1px solid rgba(52, 211, 153, 0.15)',
+              borderRadius: 8,
+            }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.625rem', marginBottom: '0.375rem' }}>
+                <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--color-success)', display: 'inline-block', boxShadow: '0 0 6px var(--color-success)' }} />
+                <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.65rem', color: 'var(--color-success)', fontWeight: 500 }}>
+                  Available for work
+                </span>
+              </div>
+              <p style={{ fontSize: '0.825rem', color: 'var(--color-muted-foreground)', lineHeight: 1.55 }}>
+                Open to backend engineering roles (full-time or contract) and freelance backend projects.
+              </p>
+            </div>
+          </div>
+
+          {/* Right: contact form */}
+          <div style={{
+            background: 'var(--color-card)',
+            border: '1px solid var(--color-border)',
+            borderRadius: 10, padding: '2rem',
+          }}>
+            {sent ? (
+              <div style={{ textAlign: 'center', padding: '2rem 0' }}>
+                <div style={{
+                  width: 48, height: 48, borderRadius: '50%',
+                  background: 'rgba(52, 211, 153, 0.1)',
+                  border: '1px solid rgba(52, 211, 153, 0.3)',
+                  display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  margin: '0 auto 1rem',
+                }}>
+                  <CheckIcon size={22} />
+                </div>
+                <h3 style={{ fontFamily: 'Outfit, sans-serif', fontWeight: 600, fontSize: '1.1rem', color: 'var(--color-foreground)', marginBottom: '0.5rem' }}>
+                  Message Sent
+                </h3>
+                <p style={{ color: 'var(--color-muted-foreground)', fontSize: '0.875rem' }}>
+                  I'll get back to you as soon as possible.
+                </p>
+                <button
+                  onClick={() => setSent(false)}
+                  className="btn-outline"
+                  style={{ marginTop: '1.5rem', fontSize: '0.825rem' }}
+                >
+                  Send Another
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
+                  <FormField
+                    label="Name"
+                    value={form.name}
+                    onChange={v => setForm(f => ({ ...f, name: v }))}
+                    placeholder="Your name"
+                    required
+                  />
+                  <FormField
+                    label="Email"
+                    type="email"
+                    value={form.email}
+                    onChange={v => setForm(f => ({ ...f, email: v }))}
+                    placeholder="your@email.com"
+                    required
+                  />
+                </div>
+                <FormField
+                  label="Message"
+                  textarea
+                  value={form.message}
+                  onChange={v => setForm(f => ({ ...f, message: v }))}
+                  placeholder="Tell me about the project or role..."
+                  required
+                />
+                <button type="submit" className="btn-primary" style={{ alignSelf: 'flex-start', padding: '0.75rem 1.5rem' }}>
+                  Send Message
+                  <SendIcon size={15} />
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .contact-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+    </section>
+  );
+}
+
+function FormField({ label, value, onChange, placeholder, type = 'text', textarea, required }: {
+  label: string; value: string; onChange: (v: string) => void;
+  placeholder?: string; type?: string; textarea?: boolean; required?: boolean;
+}) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
+      <label style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem', color: 'var(--color-muted-foreground)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        {label} {required && <span style={{ color: 'var(--color-primary)' }}>*</span>}
+      </label>
+      {textarea ? (
+        <textarea
+          className="input-field"
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={placeholder}
+          required={required}
+        />
+      ) : (
+        <input
+          className="input-field"
+          type={type}
+          value={value}
+          onChange={e => onChange(e.target.value)}
+          placeholder={placeholder}
+          required={required}
+        />
+      )}
+    </div>
+  );
+}
+
+function EmailIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
+      <polyline points="22,6 12,13 2,6" />
+    </svg>
+  );
+}
+
+function LinkedInIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+
+function GitHubIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+    </svg>
+  );
+}
+
+function UpworkIcon() {
+  return (
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+--- src/components/EngineeringNotes.tsx ---
+import { engineeringNotes } from '../data';
+
+const CATEGORY_COLORS: Record<string, { bg: string; border: string; color: string }> = {
+  'Database': { bg: 'rgba(52, 211, 153, 0.08)', border: 'rgba(52, 211, 153, 0.2)', color: 'var(--color-success)' },
+  'API Design': { bg: 'rgba(56, 189, 248, 0.08)', border: 'rgba(56, 189, 248, 0.2)', color: 'var(--color-primary)' },
+  'Authentication': { bg: 'rgba(129, 140, 248, 0.08)', border: 'rgba(129, 140, 248, 0.2)', color: 'var(--color-accent)' },
+  'Backend': { bg: 'rgba(251, 191, 36, 0.06)', border: 'rgba(251, 191, 36, 0.2)', color: 'var(--color-warning)' },
+  'Performance': { bg: 'rgba(56, 189, 248, 0.08)', border: 'rgba(56, 189, 248, 0.2)', color: 'var(--color-primary)' },
+};
+
+export default function EngineeringNotes() {
+  return (
+    <section id="notes" style={{ padding: '6rem 0', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
+        <div style={{ marginBottom: '3.5rem' }}>
+          <p className="section-label" style={{ marginBottom: '0.75rem' }}>Engineering Notes</p>
+          <h2 style={{
+            fontFamily: 'Outfit, sans-serif', fontWeight: 700,
+            fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
+            letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+            maxWidth: 560,
+          }}>
+            Technical Research & Decisions
+          </h2>
+          <p style={{ color: 'var(--color-muted-foreground)', fontSize: '0.9rem', marginTop: '0.75rem', maxWidth: 520 }}>
+            In-depth technical notes on backend engineering topics — database patterns, API design, authentication security, and performance optimization.
+          </p>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+          gap: '1.25rem',
+        }}>
+          {engineeringNotes.map(note => (
+            <NoteCard key={note.id} note={note} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function NoteCard({ note }: { note: typeof engineeringNotes[0] }) {
+  const colors = CATEGORY_COLORS[note.category] || {
+    bg: 'rgba(56, 189, 248, 0.06)',
+    border: 'rgba(56, 189, 248, 0.15)',
+    color: 'var(--color-primary)',
+  };
+
+  return (
+    <article style={{
+      background: 'var(--color-card)',
+      border: '1px solid var(--color-border)',
+      borderRadius: 10,
+      padding: '1.5rem',
+      display: 'flex', flexDirection: 'column', gap: '1rem',
+      cursor: 'pointer',
+      transition: 'border-color 0.2s, transform 0.2s',
+    }}
+    onMouseEnter={e => {
+      e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.25)';
+      e.currentTarget.style.transform = 'translateY(-2px)';
+    }}
+    onMouseLeave={e => {
+      e.currentTarget.style.borderColor = 'var(--color-border)';
+      e.currentTarget.style.transform = 'none';
+    }}
+    >
+      {/* Meta */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.5rem' }}>
+        <span style={{
+          fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem',
+          padding: '3px 8px', borderRadius: 4,
+          background: colors.bg, border: `1px solid ${colors.border}`, color: colors.color,
+        }}>
+          {note.category}
+        </span>
+        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem', color: 'var(--color-muted-foreground)' }}>
+          {note.readTime} read
+        </span>
+      </div>
+
+      {/* Title */}
+      <h3 style={{
+        fontFamily: 'Outfit, sans-serif', fontWeight: 600,
+        fontSize: '0.975rem', color: 'var(--color-foreground)',
+        letterSpacing: '-0.01em', lineHeight: 1.4,
+        flexGrow: 1,
+      }}>
+        {note.title}
+      </h3>
+
+      {/* Summary */}
+      <p style={{
+        fontSize: '0.845rem', color: 'var(--color-muted-foreground)',
+        lineHeight: 1.65,
+      }}>
+        {note.summary}
+      </p>
+
+      {/* Footer */}
+      <div style={{
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        paddingTop: '0.875rem', borderTop: '1px solid var(--color-border)',
+      }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
+          {note.technologies.slice(0, 3).map(t => (
+            <span key={t} className="tech-badge muted" style={{ fontSize: '0.6rem' }}>{t}</span>
+          ))}
+        </div>
+        <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.6rem', color: 'var(--color-muted-foreground)' }}>
+          {note.date}
+        </span>
+      </div>
+    </article>
+  );
+}
+--- src/components/Experience.tsx ---
+import { experiences } from '../data';
+
+export default function Experience() {
+  return (
+    <section id="experience" style={{ padding: '6rem 0', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
+        <div style={{ marginBottom: '3.5rem' }}>
+          <p className="section-label" style={{ marginBottom: '0.75rem' }}>Experience</p>
+          <h2 style={{
+            fontFamily: 'Outfit, sans-serif', fontWeight: 700,
+            fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
+            letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+          }}>
+            Professional Background
+          </h2>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem' }} className="exp-grid">
+          {experiences.map((exp, i) => (
+            <ExperienceCard key={exp.id} exp={exp} index={i} />
+          ))}
+        </div>
+      </div>
+
+      <style>{`
+        @media (max-width: 768px) {
+          .exp-grid { grid-template-columns: 1fr !important; }
+        }
+      `}</style>
+    </section>
+  );
+}
+
+function ExperienceCard({ exp, index }: { exp: typeof experiences[0]; index: number }) {
+  const typeColors: Record<string, string> = {
+    fulltime: 'var(--color-primary)',
+    freelance: 'var(--color-accent)',
+    contract: 'var(--color-warning)',
+  };
+  const typeLabels: Record<string, string> = {
+    fulltime: 'Full-time',
+    freelance: 'Freelance',
+    contract: 'Contract',
+  };
+
+  return (
+    <div style={{
+      background: 'var(--color-card)',
+      border: '1px solid var(--color-border)',
+      borderRadius: 10,
+      padding: '1.75rem',
+      display: 'flex', flexDirection: 'column', gap: '1.5rem',
+      position: 'relative',
+      overflow: 'hidden',
+    }}>
+      {/* Index marker */}
+      <div style={{
+        position: 'absolute', top: 0, right: 0,
+        fontFamily: 'JetBrains Mono, monospace', fontSize: '4rem', fontWeight: 800,
+  
+
+[truncated: omitted lines 654-1332 (27569 bytes, bytes 25565-53133)]
+
+e="currentColor" strokeWidth="2" strokeLinecap="round">
+      <line x1="18" y1="6" x2="6" y2="18" />
+      <line x1="6" y1="6" x2="18" y2="18" />
+    </svg>
+  );
+}
+--- src/components/ProfilePhoto.tsx ---
+import { useState } from 'react';
+
+interface ProfilePhotoProps {
+  src?: string;
+  alt?: string;
+  size?: 'small' | 'medium';
+}
+
+export default function ProfilePhoto({
+  src = '/profile-photo.jpg',
+  alt = 'Professional headshot',
+  size = 'medium',
+}: ProfilePhotoProps) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+  const dimension = size === 'small' ? 56 : 76;
+
+  return (
+    <div
+      className="profile-photo"
+      style={{ width: dimension, height: dimension }}
+      aria-label={imageUnavailable ? 'Profile photo placeholder' : undefined}
+    >
+      {!imageUnavailable && (
+        <img
+          src={src}
+          alt={alt}
+          onError={() => setImageUnavailable(true)}
+        />
+      )}
+      {imageUnavailable && (
+        <div className="profile-photo-fallback" aria-hidden="true">
+          <PersonIcon />
+        </div>
+      )}
+      <span className="profile-photo-status" aria-hidden="true" />
+    </div>
+  );
+}
+
+function PersonIcon() {
+  return (
+    <svg
+      width="30"
+      height="30"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <circle cx="12" cy="8" r="4" />
+      <path d="M4.5 21a7.5 7.5 0 0115 0" />
+    </svg>
+  );
+}
+--- src/components/ProjectDetail.tsx ---
+import type { Project } from '../types';
+
+interface ProjectDetailProps {
+  project: Project;
+  onClose: () => void;
+}
+
+export default function ProjectDetail({ project, onClose }: ProjectDetailProps) {
+  const presentation = getProjectPresentation(project);
+  const isPublic = project.visibility === 'public';
+
+  return (
+    <div
+      style={{
+        position: 'fixed', inset: 0, zIndex: 100,
+        background: 'rgba(8, 12, 24, 0.85)', backdropFilter: 'blur(8px)',
+        display: 'flex', justifyContent: 'flex-end',
+      }}
+      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
+    >
+      <div
+        className="detail-overlay"
+        style={{
+          width: '100%', maxWidth: 840,
+          background: 'var(--color-background)',
+          borderLeft: '1px solid var(--color-border)',
+          height: '100%', overflowY: 'auto',
+          display: 'flex', flexDirection: 'column',
+        }}
+      >
+        {/* Sticky header */}
+        <div style={{
+          position: 'sticky', top: 0, zIndex: 10,
+          background: 'rgba(8, 12, 24, 0.95)', backdropFilter: 'blur(12px)',
+          borderBottom: '1px solid var(--color-border)',
+          padding: '1rem 2rem',
+          display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        }}>
+          <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+            <span className="section-label">Case Study</span>
+            <ChevronRight size={12} style={{ color: 'var(--color-border)' }} />
+            <span style={{ fontFamily: 'Inter, sans-serif', fontSize: '0.85rem', color: 'var(--color-muted-foreground)' }}>
+              {project.name}
+            </span>
+          </div>
+          <button
+            onClick={onClose}
+            style={{
+              background: 'var(--color-muted)', border: '1px solid var(--color-border)',
+              borderRadius: 6, padding: '0.375rem 0.75rem',
+              color: 'var(--color-muted-foreground)', cursor: 'pointer',
+              fontFamily: 'Inter, sans-serif', fontSize: '0.8rem',
+              display: 'flex', alignItems: 'center', gap: '0.375rem',
+            }}
+          >
+            <CloseIcon size={13} /> Close
+          </button>
+        </div>
+
+        {/* Content */}
+        <div style={{ padding: '2.5rem 2rem', display: 'flex', flexDirection: 'column', gap: '3rem' }}>
+
+          {/* Project Header */}
+          <div>
+            {/* Badges */}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.25rem' }}>
+              <span style={{
+                fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem',
+                color: presentation.color,
+                background: presentation.background,
+                border: `1px solid ${presentation.border}`,
+                padding: '3px 8px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: '0.06em',
+              }}>
+                {presentation.category}
+              </span>
+              {!isPublic && (
+                <span className="confidential-badge">
+                  <LockIcon size={10} /> {presentation.visibility}
+                </span>
+              )}
+              <StatusBadge status={project.status} />
+            </div>
+
+            <h1 style={{
+              fontFamily: 'Outfit, sans-serif', fontWeight: 800,
+              fontSize: 'clamp(1.5rem, 4vw, 2.25rem)',
+              letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+              marginBottom: '1.5rem', lineHeight: 1.2,
+            }}>
+              {project.name}
+            </h1>
+
+            {/* Meta grid */}
+            <div style={{
+              display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(160px, 1fr))',
+              gap: '1rem', padding: '1.25rem',
+              background: 'var(--color-card)', border: '1px solid var(--color-border)', borderRadius: 8,
+              marginBottom: '1.5rem',
+            }}>
+              <MetaItem label="Role" value={project.role} />
+              <MetaItem label="Duration" value={project.duration} />
+              <MetaItem label="Status" value={project.status.replace('-', ' ')} />
+              <MetaItem label="Visibility" value={presentation.visibility} />
+              {project.industry && <MetaItem label="Industry" value={project.industry} />}
+            </div>
+
+            {/* Links */}
+            {isPublic && (project.github || project.demo || project.docs) && (
+              <div style={{ display: 'flex', gap: '0.625rem', flexWrap: 'wrap' }}>
+                {project.github && (
+                  <a href={project.github} target="_blank" rel="noopener noreferrer" className="btn-outline" style={{ fontSize: '0.825rem', padding: '0.5rem 1rem' }}>
+                    <GitHubIcon size={14} /> GitHub
+                  </a>
+                )}
+                {project.demo && (
+                  <a href={project.demo} target="_blank" rel="noopener noreferrer" className="btn-primary" style={{ fontSize: '0.825rem', padding: '0.5rem 1rem' }}>
+                    <ExternalIcon size={14} /> Live Demo
+                  </a>
+                )}
+                {project.docs && (
+                  <a href={project.docs} target="_blank" rel="noopener noreferrer" className="btn-ghost">
+                    <DocIcon size={14} /> Documentation
+                  </a>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Confidentiality notice */}
+          {!isPublic && (
+            <div style={{
+              padding: '1rem 1.25rem',
+              background: 'rgba(251, 191, 36, 0.05)',
+              border: '1px solid rgba(251, 191, 36, 0.2)',
+              borderRadius: 8,
+              display: 'flex', gap: '0.875rem', alignItems: 'flex-start',
+            }}>
+              <LockIcon size={14} style={{ color: 'var(--color-warning)', marginTop: 2, flexShrink: 0 }} />
+              <div>
+                <p style={{ fontWeight: 600, fontSize: '0.875rem', color: 'var(--color-warning)', marginBottom: '0.25rem' }}>
+                  {project.visibility === 'anonymous-client'
+                    ? 'Anonymous Client Project'
+                    : 'Professional / Confidential Project'}
+                </p>
+                <p style={{ fontSize: '0.8rem', color: 'var(--color-muted-foreground)', lineHeight: 1.6 }}>
+                  Selected project details are intentionally limited due to confidentiality and client/company requirements. This case study describes my contribution at an appropriate level without exposing proprietary information or implying ownership of the underlying product.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {/* Overview */}
+          <CaseSection title={isPublic ? 'Project Overview' : 'Project / System'} number="01">
+            <p style={{ color: 'var(--color-secondary-foreground)', lineHeight: 1.75, fontSize: '0.925rem' }}>
+              {project.overview}
+            </p>
+          </CaseSection>
+
+          {/* Problem */}
+          <CaseSection title={isPublic ? 'The Problem' : 'General Technical Challenges'} number="02" accent="primary">
+            <div style={{
+              padding: '1.25rem',
+              background: 'rgba(56, 189, 248, 0.04)',
+              border: '1px solid rgba(56, 189, 248, 0.15)',
+              borderLeft: '3px solid var(--color-primary)',
+              borderRadius: '0 8px 8px 0',
+            }}>
+              <p style={{ color: 'var(--color-secondary-foreground)', lineHeight: 1.75, fontSize: '0.925rem' }}>
+                {project.problem}
+              </p>
+            </div>
+          </CaseSection>
+
+          {/* My Contribution */}
+          <CaseSection title={isPublic ? 'What I Built' : 'My Responsibilities & Contribution'} number="03" highlight>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.625rem' }}>
+              {project.contributions.map((item, i) => (
+                <div key={i} style={{ display: 'flex', gap: '0.875rem', alignItems: 'flex-start' }}>
+                  <span style={{
+                    fontFamily: 'JetBrains Mono, monospace', fontSize: '0.65rem',
+                    color: 'var(--color-primary)', marginTop: '0.3rem', minWidth: 24,
+                    opacity: 0.7,
+                  }}>
+                    {String(i + 1).padStart(2, '0')}
+                  </span>
+                  <p style={{ color: 'var(--color-secondary-foreground)', fontSize: '0.9rem', lineHeight: 1.65 }}>
+                    {item}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </CaseSection>
+
+          {/* Architecture */}
+          <CaseSection title={isPublic ? 'System Architecture' : 'General Architecture'} number="04">
+            <ArchitectureDiagram layers={project.architecture} />
+          </CaseSection>
+
+          {/* Technologies */}
+          <CaseSection title="Technologies Used" number="05">
+            <TechGrid technologies={project.technologies} />
+          </CaseSection>
+
+          {/* Research & Engineering Decisions */}
+          {project.research && project.research.length > 0 && (
+            <CaseSection title="Research & Engineering Decisions" number="06" accent="accent">
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+                {project.research.map((r, i) => (
+                  <ResearchBlock key={i} decision={r} />
+                ))}
+              </div>
+            </CaseSection>
+          )}
+
+          {/* Metrics */}
+          {project.metrics && project.metrics.length > 0 && (
+            <CaseSection title="Performance Results" number="07" accent="success">
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
+                {project.metrics.map((m, i) => (
+                  <MetricCard key={i} metric={m} />
+                ))}
+              </div>
+            </CaseSection>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function getProjectPresentation(project: Project) {
+  if (project.type === 'personal') {
+    return {
+      category: 'Personal Project',
+      visibility: 'Public',
+      color: 'var(--color-primary)',
+      background: 'rgba(56, 189, 248, 0.08)',
+      border: 'rgba(56, 189, 248, 0.2)',
+    };
+  }
+
+  if (project.type === 'client') {
+    return {
+      category: 'Client Project',
+      visibility: project.visibility === 'anonymous-client' ? 'Anonymous Client Project' : 'Public',
+      color: 'var(--color-accent)',
+      background: 'rgba(129, 140, 248, 0.08)',
+      border: 'rgba(129, 140, 248, 0.2)',
+    };
+  }
+
+  return {
+    category: 'Professional Experience',
+    visibility: 'Professional / Confidential',
+    color: 'var(--color-warning)',
+    background: 'rgba(251, 191, 36, 0.08)',
+    border: 'rgba(251, 191, 36, 0.2)',
+  };
+}
+
+--- src/components/Projects.tsx ---
+import { useState, useMemo } from 'react';
+import { projects } from '../data';
+import type { Project } from '../types';
+
+const FILTERS = [
+  { label: 'All', value: 'all' },
+  { label: 'Personal Projects', value: 'personal' },
+  { label: 'Professional Experience', value: 'professional' },
+  { label: 'Client Projects', value: 'client' },
+  { label: 'Django', value: 'Django' },
+  { label: 'FastAPI', value: 'FastAPI' },
+  { label: 'APIs', value: 'APIs' },
+  { label: 'Database', value: 'Database' },
+  { label: 'Auth', value: 'Authentication' },
+  { label: 'Performance', value: 'Performance Optimization' },
+];
+
+interface ProjectsProps {
+  onOpenProject: (project: Project) => void;
+}
+
+export default function Projects({ onOpenProject }: ProjectsProps) {
+  const [activeFilter, setActiveFilter] = useState('all');
+
+  const filtered = useMemo(() => {
+    if (activeFilter === 'all') return projects;
+    if (activeFilter === 'personal' || activeFilter === 'professional' || activeFilter === 'client') {
+      return projects.filter(p => p.type === activeFilter);
+    }
+    return projects.filter(p => p.category.includes(activeFilter) || p.tags.includes(activeFilter));
+  }, [activeFilter]);
+
+  return (
+    <section id="projects" style={{ padding: '6rem 0', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
+        {/* Header */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: '2.5rem', flexWrap: 'wrap', gap: '1.5rem' }}>
+          <div>
+            <p className="section-label" style={{ marginBottom: '0.75rem' }}>Projects</p>
+            <h2 style={{
+              fontFamily: 'Outfit, sans-serif', fontWeight: 700,
+              fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
+              letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+            }}>
+              Featured Case Studies
+            </h2>
+            <p style={{ color: 'var(--color-muted-foreground)', fontSize: '0.925rem', marginTop: '0.625rem', maxWidth: 480 }}>
+              Each project includes a full technical breakdown: the problem, my contribution, architecture, research decisions, and results.
+            </p>
+          </div>
+        </div>
+
+        {/* Filters */}
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '2.5rem', overflowX: 'auto', paddingBottom: '0.25rem' }}>
+          {FILTERS.map(f => (
+            <button
+              key={f.value}
+              onClick={() => setActiveFilter(f.value)}
+              className={`filter-btn ${activeFilter === f.value ? 'active' : ''}`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Grid */}
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+          gap: '1.5rem',
+        }}>
+          {filtered.map(project => (
+            <ProjectCard key={project.id} project={project} onClick={() => onOpenProject(project)} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProjectCard({ project, onClick }: { project: Project; onClick: () => void }) {
+  const presentation = getProjectPresentation(project);
+  const isPublic = project.visibility === 'public';
+
+  return (
+    <article
+      className="project-card"
+      onClick={onClick}
+      style={{
+        background: 'var(--color-card)',
+        border: '1px solid var(--color-border)',
+        borderRadius: 10,
+        padding: '1.5rem',
+        cursor: 'pointer',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '1.25rem',
+      }}
+    >
+      {/* Card header */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '0.75rem' }}>
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.625rem', flexWrap: 'wrap' }}>
+            <span style={{
+              fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem',
+              color: presentation.color,
+              background: presentation.background,
+              border: `1px solid ${presentation.border}`,
+              padding: '2px 7px', borderRadius: 4, textTransform: 'uppercase', letterSpacing: '0.06em',
+            }}>
+              {presentation.category}
+            </span>
+            <StatusBadge status={project.status} />
+          </div>
+          <h3 style={{
+            fontFamily: 'Outfit, sans-serif', fontWeight: 600,
+            fontSize: '1rem', color: 'var(--color-foreground)',
+            letterSpacing: '-0.01em', lineHeight: 1.35,
+          }}>
+            {project.name}
+          </h3>
+        </div>
+        {!isPublic && (
+          <span className="confidential-badge" style={{ flexShrink: 0 }}>
+            <LockIcon size={10} />
+            {presentation.visibility}
+          </span>
+        )}
+      </div>
+
+      {/* Description */}
+      <p style={{ color: 'var(--color-muted-foreground)', fontSize: '0.875rem', lineHeight: 1.65, flexGrow: 1 }}>
+        {project.shortDescription}
+      </p>
+
+      {/* Architecture mini preview */}
+      <ArchMiniVisual categories={project.category} />
+
+      {/* Role + duration */}
+      <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap' }}>
+        <InfoPill label="Role" value={project.role} />
+        <InfoPill label="Duration" value={project.duration} />
+      </div>
+
+      {/* Tags */}
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.375rem' }}>
+        {project.tags.slice(0, 5).map(tag => (
+          <span key={tag} className="tech-badge muted">{tag}</span>
+        ))}
+        {project.tags.length > 5 && (
+          <span className="tech-badge muted">+{project.tags.length - 5}</span>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div style={{
+        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+        paddingTop: '1rem', borderTop: '1px solid var(--color-border)',
+      }}>
+        <div style={{ display: 'flex', gap: '0.5rem' }}>
+          {isPublic && project.github && (
+            <a
+              href={project.github}
+              onClick={e => e.stopPropagation()}
+              className="btn-ghost"
+              style={{ fontSize: '0.75rem' }}
+            >
+              <GitHubIcon size={13} /> GitHub
+            </a>
+          )}
+        </div>
+        <button
+          onClick={onClick}
+          style={{
+            display: 'flex', alignItems: 'center', gap: '0.375rem',
+            background: 'none', border: 'none', cursor: 'pointer',
+            color: 'var(--color-primary)', fontSize: '0.8rem', fontWeight: 500,
+            fontFamily: 'Inter, sans-serif',
+          }}
+        >
+          Case Study <ArrowRight size={13} />
+        </button>
+      </div>
+    </article>
+  );
+}
+
+function getProjectPresentation(project: Project) {
+  if (project.type === 'personal') {
+    return {
+      category: 'Personal Project',
+      visibility: 'Public',
+      color: 'var(--color-primary)',
+      background: 'rgba(56, 189, 248, 0.08)',
+      border: 'rgba(56, 189, 248, 0.2)',
+    };
+  }
+
+  if (project.type === 'client') {
+    return {
+      category: 'Client Project',
+      visibility: project.visibility === 'anonymous-client' ? 'Anonymous' : 'Public',
+      color: 'var(--color-accent)',
+      background: 'rgba(129, 140, 248, 0.08)',
+      border: 'rgba(129, 140, 248, 0.2)',
+    };
+  }
+
+  return {
+    category: 'Professional Experience',
+    visibility: 'Confidential',
+    color: 'var(--color-warning)',
+    background: 'rgba(251, 191, 36, 0.08)',
+    border: 'rgba(251, 191, 36, 0.2)',
+  };
+}
+
+function ArchMiniVisual({ categories }: { categories: string[] }) {
+  const icons: Record<string, string> = {
+    'Django': '⬡ Django',
+    'FastAPI': '⚡ FastAPI',
+    'APIs': '↕ REST API',
+    'Database': '▤ PostgreSQL',
+    'Authentication': '⚿ Auth',
+    'Payments': '$ Payments',
+    'Performance Optimization': '◎ Perf',
+  };
+
+  const shown = categories.slice(0, 4).map(c => icons[c] || c);
+
+  return (
+    <div style={{
+      display: 'flex', gap: '0.375rem', flexWrap: 'wrap',
+      padding: '0.875rem', background: 'rgba(8, 12, 24, 0.5)',
+      borderRadius: 6, border: '1px solid rgba(26, 37, 64, 0.5)',
+    }}>
+      {shown.map((label, i) => (
+        <span key={i} style={{
+          fontFamily: 'JetBrains Mono, monospace', fontSize: '0.62rem',
+          color: 'var(--color-muted-foreground)',
+          padding: '3px 8px',
+          background: 'var(--color-muted)', borderRadius: 4,
+          border: '1px solid var(--color-border)',
+        }}>
+          {label}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function InfoPill({ label, value }: { label: string; value: string }) {
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.125rem' }}>
+      <span style={{ fontFamily: 'JetBrains Mono, monospace', fontSize: '0.58rem', color: 'var(--color-muted-foreground)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+        {label}
+      </span>
+      <span style={{ fontSize: '0.8rem', color: 'var(--color-secondary-foreground)', fontWeight: 500 }}>
+        {value}
+      </span>
+--- src/components/Skills.tsx ---
+import { skillGroups } from '../data';
+
+export default function Skills() {
+  return (
+    <section id="skills" style={{ padding: '6rem 0', borderTop: '1px solid var(--color-border)' }}>
+      <div style={{ maxWidth: 1280, margin: '0 auto', padding: '0 1.5rem' }}>
+        <div style={{ marginBottom: '3.5rem' }}>
+          <p className="section-label" style={{ marginBottom: '0.75rem' }}>Skills</p>
+          <h2 style={{
+            fontFamily: 'Outfit, sans-serif', fontWeight: 700,
+            fontSize: 'clamp(1.75rem, 3.5vw, 2.5rem)',
+            letterSpacing: '-0.02em', color: 'var(--color-foreground)',
+            maxWidth: 560,
+          }}>
+            Technical Competencies
+          </h2>
+          <p style={{ color: 'var(--color-muted-foreground)', fontSize: '0.9rem', marginTop: '0.75rem', maxWidth: 480 }}>
+            Grouped by area of practice — each entry describes how the technology is actually used, not a percentage bar.
+          </p>
+        </div>
+
+        <div style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))',
+          gap: '1.5rem',
+        }}>
+          {skillGroups.map(group => (
+            <SkillGroupCard key={group.category} group={group} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function SkillGroupCard({ group }: { group: typeof skillGroups[0] }) {
+  const CATEGORY_ICONS: Record<string, string> = {
+    'Programming Language': '{ }',
+    'Backend Frameworks': '⬡',
+    'API Development': '↕',
+    'Databases': '▤',
+    'Background Processing': '⚙',
+    'Infrastructure & DevOps': '◈',
+    'Testing & Tools': '✓',
+  };
+
+  const icon = CATEGORY_ICONS[group.category] || '·';
+
+  return (
+    <div style={{
+      background: 'var(--color-card)',
+      border: '1px solid var(--color-border)',
+      borderRadius: 10,
+      overflow: 'hidden',
+      transition: 'border-color 0.2s',
+    }}
+    onMouseEnter={e => (e.currentTarget.style.borderColor = 'rgba(56, 189, 248, 0.25)')}
+    onMouseLeave={e => (e.currentTarget.style.borderColor = 'var(--color-border)')}
+    >
+      {/* Card header */}
+      <div style={{
+        padding: '1rem 1.25rem',
+        borderBottom: '1px solid var(--color-border)',
+        display: 'flex', alignItems: 'center', gap: '0.75rem',
+        background: 'rgba(8, 12, 24, 0.4)',
+      }}>
+        <span style={{
+          fontFamily: 'JetBrains Mono, monospace', fontSize: '0.875rem',
+          color: 'var(--color-primary)', opacity: 0.7, minWidth: 24,
+        }}>
+          {icon}
+        </span>
+        <h3 style={{
+          fontFamily: 'Outfit, sans-serif', fontWeight: 600,
+          fontSize: '0.925rem', color: 'var(--color-foreground)',
+          letterSpacing: '-0.01em',
+        }}>
+          {group.category}
+        </h3>
+      </div>
+
+      {/* Skills */}
+      <div style={{ padding: '0.5rem 0' }}>
+        {group.skills.map((skill, i) => (
+          <div
+            key={skill.name}
+            style={{
+              padding: '0.75rem 1.25rem',
+              borderBottom: i < group.skills.length - 1 ? '1px solid rgba(26, 37, 64, 0.5)' : 'none',
+              display: 'flex', flexDirection: 'column', gap: '0.25rem',
+            }}
+          >
+            <span style={{
+              fontFamily: 'Inter, sans-serif', fontWeight: 600,
+              fontSize: '0.875rem', color: 'var(--color-foreground)',
+            }}>
+              {skill.name}
+            </span>
+            {skill.detail && (
+              <span style={{
+                fontSize: '0.78rem', color: 'var(--color-muted-foreground)',
+                lineHeight: 1.5,
+              }}>
+                {skill.detail}
+              </span>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+--- stderr ---
+
+
+Use `read` on the stdout/stderr paths above for the full output.
