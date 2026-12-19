@@ -68,8 +68,8 @@ def database_settings() -> dict:
             "ENGINE": "django.db.backends.postgresql",
             "NAME": required("DB_NAME"),
             "USER": required("DB_USER"),
-            "PASSWORD": optional("DB_PASSWORD"),
-            "HOST": required("DB_HOST"),
+            "PASSWORD": required("DB_PASSWORD"),
+            "HOST": optional("DB_HOST", "127.0.0.1"),
             "PORT": optional("DB_PORT", "5432"),
         }
 

@@ -565,10 +565,10 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
       </div>
       <section className="admin-panel prototype-panel">
         <div>
-          <span className="panel-accent">API-ready architecture</span>
+          <span className="panel-accent">API-connected architecture</span>
           <h3>Ready for your custom backend</h3>
           <p>
-            The UI currently reads from isolated mock data and temporary React
+            The UI currently reads from API-backed public content plus temporary studio
             state. The service layer is configured through{" "}
             <code>VITE_API_BASE_URL</code> for future integration.
           </p>

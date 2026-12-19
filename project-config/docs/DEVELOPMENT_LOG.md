@@ -4,7 +4,7 @@
 
 The frontend is a single React tree. `ContentProvider` clones `mockPortfolioContent` into memory. Refreshing the browser restores the mock data. `src/services/api.ts` is unused. Admin login accepts any password.
 
-Approved layout: keep the Figma Make app at the repository root and add `backend/`, `docs/`, and `.github/` beside it.
+Approved layout: keep the React app at the repository root and add `backend/`, `docs/`, and `.github/` beside it.
 
 Approved schema direction: start from the TypeScript models, then normalize them. Extensions already agreed, and not built yet, are project slugs and featured images, skill rows inside groups, experience dates, note bodies, real uploads, and stored contact messages.
 
@@ -42,3 +42,10 @@ GitHub Actions itself was not executed from this machine. The workflow file runs
 - Frontend mock data, including confidential-looking case-study text, is still shipped to the browser.
 - CI does not install frontend dependencies or run tests. There is no test suite yet.
 - mypy is configured and not part of the required check until the model layer exists.
+
+
+## Frontend API wiring
+
+Public pages load portfolio content through `frontend/src/api/portfolio.ts` and map Django responses into the existing React content shapes. Contact form posts to `POST /api/v1/contact/`. API status codes and messages are shown as toast notifications via `NotificationContext`. When the backend is offline, the app falls back to `mockContent` so the UI stays usable.
+
+Scaffolding comments and third-party generator markers were removed so the project reads as a standalone React + Django portfolio.

@@ -1,16 +1,15 @@
 # File structure
 
-The React app remains at the repository root. This list covers the backend foundation and the docs added with it. Existing frontend files were not moved.
+The React app lives under `frontend/`. Backend code lives under `backend/`. Project docs live under `project-config/docs/`.
 
 ## Repository root
 
 | Path | Responsibility |
 |---|---|
-| `src/` | Existing React portfolio and admin studio. Still uses mock state. |
-| `package.json` | Frontend dependencies and Vite scripts. |
-| `vite.config.ts` | Vite, Tailwind, and Figma Make plugins. Dev server port 8443. |
-| `index.html` | HTML shell. Figma comment slots fill the title and language. |
-| `.figma/` | Figma Make site configuration and preview helpers. |
+| `frontend/src/` | React portfolio and admin studio. Loads from the Django API with mock fallback. |
+| `frontend/package.json` | Frontend dependencies and Vite scripts. |
+| `frontend/vite.config.ts` | Vite, React, and Tailwind. Dev server port 8443. |
+| `frontend/index.html` | HTML shell for the Vite app. |
 | `README.md` | How to start the frontend and the backend, and what is unfinished. |
 | `.gitignore` | Ignores local env files, Python caches, virtualenvs, media, and frontend build output. Re-includes `.env.example`. |
 | `.github/workflows/ci.yml` | Installs backend dependencies, runs Ruff, Black, and Django's system checks. It does not deploy. |

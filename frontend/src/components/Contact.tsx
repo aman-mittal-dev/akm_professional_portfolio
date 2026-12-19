@@ -1,8 +1,11 @@
 import { useState } from "react"
+import { submitContactMessage } from "../api/portfolio"
 import { useContent } from "../context/ContentContext"
+import { useNotifications } from "../context/NotificationContext"
 
 export default function Contact() {
   const { content } = useContent()
+  const { push } = useNotifications()
   const contact = content.contact.data
   const contactLinks = [
     {
@@ -18,11 +21,35 @@ export default function Contact() {
   ]
   const [form, setForm] = useState({ name: "", email: "", message: "" })
   const [sent, setSent] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [submitMessage, setSubmitMessage] = useState("")
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    setSent(true)
-    setForm({ name: "", email: "", message: "" })
+    setSubmitting(true)
+    const result = await submitContactMessage(form)
+    setSubmitting(false)
+
+    if (result.ok) {
+      setSent(true)
+      setSubmitMessage(result.message || "Message sent successfully.")
+      setForm({ name: "", email: "", message: "" })
+      push({
+        type: "success",
+        title: `Contact ${result.status}`,
+        message: result.message || "Your message was delivered.",
+        statusCode: result.status,
+      })
+      return
+    }
+
+    setSubmitMessage(result.message)
+    push({
+      type: "error",
+      title: `Contact ${result.status || "error"}`,
+      message: result.message,
+      statusCode: result.status,
+    })
   }
 
   return (
@@ -219,7 +246,7 @@ export default function Contact() {
                     marginBottom: "0.5rem",
                   }}
                 >
-                  Demo message captured
+                  Message sent
                 </h3>
                 <p
                   style={{
@@ -227,7 +254,8 @@ export default function Contact() {
                     fontSize: "0.875rem",
                   }}
                 >
-                  This frontend prototype does not send or save submissions.
+                  {submitMessage ||
+                    "Thanks for reaching out. I will get back to you soon."}
                 </p>
                 <button
                   onClick={() => setSent(false)}
@@ -277,12 +305,28 @@ export default function Contact() {
                   placeholder="Tell me about the project or role..."
                   required
                 />
+                {submitMessage && !sent && (
+                  <p
+                    style={{
+                      margin: 0,
+                      fontSize: "0.85rem",
+                      color: "var(--color-warning, #fbbf24)",
+                    }}
+                  >
+                    {submitMessage}
+                  </p>
+                )}
                 <button
                   type="submit"
                   className="btn-primary"
-                  style={{ alignSelf: "flex-start", padding: "0.75rem 1.5rem" }}
+                  disabled={submitting}
+                  style={{
+                    alignSelf: "flex-start",
+                    padding: "0.75rem 1.5rem",
+                    opacity: submitting ? 0.7 : 1,
+                  }}
                 >
-                  Send Message
+                  {submitting ? "Sending…" : "Send Message"}
                   <SendIcon size={15} />
                 </button>
               </form>

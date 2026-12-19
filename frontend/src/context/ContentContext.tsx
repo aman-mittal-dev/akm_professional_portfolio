@@ -1,18 +1,31 @@
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from "react"
+import { fetchPortfolioContent } from "../api/portfolio"
 import { mockPortfolioContent } from "../data/mockContent"
-import type { ContentStatus, ManagedContent, PortfolioContent } from "../types"
+import type {
+  ApiStatus,
+  ContentStatus,
+  ManagedContent,
+  PortfolioContent,
+} from "../types"
+import { useNotifications } from "./NotificationContext"
 
 type CollectionKey = "projects" | "experiences" | "skills" | "notes" | "socialLinks"
 type SingletonKey = "about" | "resume" | "contact" | "settings"
 
 interface ContentContextValue {
   content: PortfolioContent
+  status: ApiStatus
+  lastMessage: string
+  source: "api" | "mock"
+  refresh: () => Promise<void>
   updateItem: (
     collection: CollectionKey,
     id: string,
@@ -35,11 +48,50 @@ export function ContentProvider({ children }: { children: ReactNode }) {
   const [content, setContent] = useState<PortfolioContent>(() =>
     structuredClone(mockPortfolioContent),
   )
+  const [status, setStatus] = useState<ApiStatus>("idle")
+  const [lastMessage, setLastMessage] = useState("")
+  const [source, setSource] = useState<"api" | "mock">("mock")
+  const { push } = useNotifications()
+
+  const refresh = useCallback(async () => {
+    setStatus("loading")
+    const result = await fetchPortfolioContent()
+    if (result.data) {
+      setContent(result.data)
+      setSource(result.ok ? "api" : "mock")
+      setStatus(result.ok ? "success" : "error")
+      setLastMessage(result.message)
+      push({
+        type: result.ok ? "success" : "warning",
+        title: result.ok ? "Content loaded" : "Using local fallback",
+        message: result.message,
+        statusCode: result.status,
+      })
+    } else {
+      setSource("mock")
+      setStatus("error")
+      setLastMessage(result.message)
+      push({
+        type: "error",
+        title: "API unavailable",
+        message: result.message,
+        statusCode: result.status,
+      })
+    }
+  }, [push])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
 
   const value = useMemo<ContentContextValue>(
     () => ({
       content,
-      updateItem(collection, id, data, status) {
+      status,
+      lastMessage,
+      source,
+      refresh,
+      updateItem(collection, id, data, nextStatus) {
         setContent((current) => {
           const list = current[
             collection
@@ -50,7 +102,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
               item.id === id
                 ? {
                     ...item,
-                    status: status ?? item.status,
+                    status: nextStatus ?? item.status,
                     updatedAt: new Date().toISOString(),
                     data: { ...item.data, ...data },
                   }
@@ -65,7 +117,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
             ({
               ...current,
               [collection]: [
-                ...current[collection] as ManagedContent<unknown>[],
+                ...(current[collection] as ManagedContent<unknown>[]),
                 item,
               ],
             }) as PortfolioContent,
@@ -84,7 +136,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
       },
       moveItem(collection, id, direction) {
         setContent((current) => {
-          const list = [...current[collection] as ManagedContent<unknown>[]]
+          const list = [...(current[collection] as ManagedContent<unknown>[])]
           const index = list.findIndex((item) => item.id === id)
           const target = index + direction
           if (index < 0 || target < 0 || target >= list.length) return current
@@ -95,14 +147,14 @@ export function ContentProvider({ children }: { children: ReactNode }) {
           } as PortfolioContent
         })
       },
-      updateSingleton(key, data, status) {
+      updateSingleton(key, data, nextStatus) {
         setContent(
           (current) =>
             ({
               ...current,
               [key]: {
                 ...current[key],
-                status: status ?? current[key].status,
+                status: nextStatus ?? current[key].status,
                 updatedAt: new Date().toISOString(),
                 data: { ...current[key].data, ...data },
               },
@@ -110,7 +162,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         )
       },
     }),
-    [content],
+    [content, status, lastMessage, source, refresh],
   )
 
   return (

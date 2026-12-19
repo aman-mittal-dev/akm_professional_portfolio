@@ -1,8 +1,8 @@
 # Professional Portfolio
 
-Personal portfolio site with a React frontend and a Django API.
+Personal portfolio site with a React frontend and a Django REST API.
 
-The frontend is the existing Figma Make app and stays at the repository root. The backend lives in `backend/`. Public pages still read in-memory mock content. The API foundation is in place; models, authentication, and frontend wiring are not.
+The frontend loads published content from the backend API. When the API is unavailable, it falls back to local sample data so the UI remains usable during development. API responses (status codes and messages) surface as frontend notifications.
 
 ## Stack
 
@@ -12,42 +12,54 @@ The frontend is the existing Figma Make app and stays at the repository root. Th
 
 ## Run the frontend
 
-The Vite server is expected on port 8443.
-
-```powershell
-pnpm install or npm install -g pnpm
+```bash
+cd frontend
+pnpm install   # or npm install
 pnpm dev
 ```
 
-Open `/` for the portfolio and `/admin` for the content studio. Admin login is still a prototype and does not authenticate.
+Open `/` for the portfolio and `/admin` for the content studio.
+
+Optional environment variable:
+
+```bash
+# frontend/.env
+VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1
+```
 
 ## Run the backend
 
-Windows steps, including the PostgreSQL role and database, are in [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md).
+See [project-config/docs/SETUP_GUIDE.md](project-config/docs/SETUP_GUIDE.md) for full setup.
 
-```powershell
+```bash
 cd backend
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements\development.txt
-copy .env.example .env
-python manage.py check
+python -m venv .venv
+source .venv/bin/activate   # Windows: .\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements/development.txt
+cp .env.example .env
+python manage.py migrate
 python manage.py runserver
 ```
 
 Health check: `http://127.0.0.1:8000/api/v1/health/`
 
-`manage.py check` does not open a database connection, so it can pass before PostgreSQL is ready. `runserver` does connect, and it will not listen until the role and password in `DATABASE_URL` are accepted. After that, `GET /api/v1/health/` returns `"database": "ok"`, or HTTP 503 with `"database": "unavailable"` if the connection fails later.
+## API surface used by the frontend
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/v1/site/` | About, site settings, social links |
+| GET | `/api/v1/projects/` | Published projects |
+| GET | `/api/v1/experience/` | Published experience |
+| GET | `/api/v1/skills/` | Published skill groups |
+| GET | `/api/v1/notes/` | Published engineering notes |
+| POST | `/api/v1/contact/` | Contact form submissions |
+
+Each call returns a status code and message that the frontend can display.
 
 ## Documentation
 
-- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- [docs/SECURITY.md](docs/SECURITY.md)
-- [docs/FILE_STRUCTURE.md](docs/FILE_STRUCTURE.md)
-- [docs/SETUP_GUIDE.md](docs/SETUP_GUIDE.md)
-- [docs/DEVELOPMENT_LOG.md](docs/DEVELOPMENT_LOG.md)
-
-## What is not done
-
-Database models, admin authentication, CRUD APIs, uploads, contact persistence, and replacing the frontend mock state. See the development log before treating any of those as available.
-# akm_professional_portfolio
+- [project-config/docs/ARCHITECTURE.md](project-config/docs/ARCHITECTURE.md)
+- [project-config/docs/SECURITY.md](project-config/docs/SECURITY.md)
+- [project-config/docs/FILE_STRUCTURE.md](project-config/docs/FILE_STRUCTURE.md)
+- [project-config/docs/SETUP_GUIDE.md](project-config/docs/SETUP_GUIDE.md)
+- [project-config/docs/DEVELOPMENT_LOG.md](project-config/docs/DEVELOPMENT_LOG.md)

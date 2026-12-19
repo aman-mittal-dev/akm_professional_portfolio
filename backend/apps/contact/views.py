@@ -1,4 +1,4 @@
- """Public contact form and the staff inbox."""
+"""Public contact form and the staff inbox."""
 
 from rest_framework import mixins, viewsets
 from rest_framework.filters import OrderingFilter, SearchFilter
