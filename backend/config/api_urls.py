@@ -21,6 +21,7 @@ from apps.content.views import (
     AdminAboutView,
     AdminSiteSettingsView,
     AdminSocialLinkViewSet,
+    PublicRevisionView,
     PublicSiteView,
 )
 from apps.experience.views import AdminExperienceViewSet, PublicExperienceViewSet
@@ -81,6 +82,7 @@ urlpatterns = [
     path("auth/session/", SessionView.as_view(), name="api-session"),
     path("auth/password/", PasswordChangeView.as_view(), name="api-password"),
     path("site/", PublicSiteView.as_view(), name="api-site"),
+    path("revision/", PublicRevisionView.as_view(), name="api-revision"),
     path("contact/", PublicContactView.as_view(), name="api-contact"),
     path("admin/about/", AdminAboutView.as_view(), name="api-admin-about"),
     path(

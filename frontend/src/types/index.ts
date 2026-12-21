@@ -72,6 +72,9 @@ export interface ExperienceEntry {
   technologies: string[]
   responsibilities: string[]
   highlights: string[]
+  startDate?: string
+  endDate?: string
+  isCurrent?: boolean
 }
 
 export interface EngineeringNote {

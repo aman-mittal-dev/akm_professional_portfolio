@@ -5,6 +5,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny
 
 from apps.common.choices import PublicationStatus
+from apps.common.ordering import DisplayOrderMixin
 from apps.experience.models import Experience
 from apps.experience.serializers import (
     AdminExperienceSerializer,
@@ -31,7 +32,7 @@ class PublicExperienceViewSet(viewsets.ReadOnlyModelViewSet):
         )
 
 
-class AdminExperienceViewSet(viewsets.ModelViewSet):
+class AdminExperienceViewSet(DisplayOrderMixin, viewsets.ModelViewSet):
     serializer_class = AdminExperienceSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["role", "company"]

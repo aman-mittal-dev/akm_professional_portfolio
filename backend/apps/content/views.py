@@ -8,6 +8,10 @@ from rest_framework.viewsets import ModelViewSet
 from apps.common.choices import PublicationStatus
 from apps.common.ordering import DisplayOrderMixin
 from apps.content.models import About, SiteSettings, SocialLink
+from apps.experience.models import Experience
+from apps.projects.models import Project
+from apps.research.models import EngineeringNote
+from apps.skills.models import SkillGroup
 from apps.content.serializers import (
     AdminAboutSerializer,
     AdminSiteSettingsSerializer,
@@ -16,6 +20,31 @@ from apps.content.serializers import (
     PublicSiteSettingsSerializer,
     PublicSocialLinkSerializer,
 )
+
+
+class PublicRevisionView(APIView):
+    """Latest edit time across portfolio records.
+
+    The public site polls this so an open browser can refresh and show a
+    notification after content is created or edited.
+    """
+
+    permission_classes = [AllowAny]
+
+    def get(self, request):
+        stamps = []
+        for model in (Project, Experience, SkillGroup, EngineeringNote, SocialLink, About, SiteSettings):
+            stamp = model.objects.order_by("-updated_at").values_list("updated_at", flat=True).first()
+            if stamp is not None:
+                stamps.append(stamp)
+        latest = max(stamps) if stamps else None
+        return Response(
+            {
+                "revision": latest.isoformat() if latest is not None else "empty",
+                "updated_at": latest,
+                "message": "Portfolio revision",
+            }
+        )
 
 
 class PublicSiteView(APIView):

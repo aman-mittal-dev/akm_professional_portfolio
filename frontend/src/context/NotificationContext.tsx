@@ -51,10 +51,12 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       if (event.method === "GET" && event.ok) return
       push({
         type: event.ok ? "success" : "error",
-        title: event.ok
-          ? `${event.method} ${event.status}`
-          : `API ${event.status || "error"}`,
-        message: `${event.path} — ${event.message}`,
+        title:
+          event.title ??
+          (event.ok
+            ? `${event.method} ${event.status}`
+            : `API ${event.status || "error"}`),
+        message: event.title ? event.message : `${event.path} — ${event.message}`,
         statusCode: event.status,
       })
     })

@@ -6,6 +6,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny
 
 from apps.common.choices import PublicationStatus
+from apps.common.ordering import DisplayOrderMixin
 from apps.skills.models import Skill, SkillGroup
 from apps.skills.serializers import (
     AdminSkillGroupSerializer,
@@ -34,7 +35,7 @@ class PublicSkillGroupViewSet(viewsets.ReadOnlyModelViewSet):
         )
 
 
-class AdminSkillGroupViewSet(viewsets.ModelViewSet):
+class AdminSkillGroupViewSet(DisplayOrderMixin, viewsets.ModelViewSet):
     serializer_class = AdminSkillGroupSerializer
     queryset = SkillGroup.objects.prefetch_related("skills").order_by(
         "display_order",

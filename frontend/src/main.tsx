@@ -11,7 +11,9 @@ const isAdmin = window.location.pathname.startsWith("/admin")
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <NotificationProvider>
-      <ContentProvider>{isAdmin ? <AdminApp /> : <App />}</ContentProvider>
+      <ContentProvider mode={isAdmin ? "admin" : "public"}>
+        {isAdmin ? <AdminApp /> : <App />}
+      </ContentProvider>
     </NotificationProvider>
   </React.StrictMode>,
 )

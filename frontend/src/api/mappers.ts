@@ -141,6 +141,9 @@ export function mapExperience(raw: Record<string, unknown>): ExperienceEntry {
     technologies: asStringArray(raw.technologies),
     responsibilities: asStringArray(raw.responsibilities),
     highlights: asStringArray(raw.achievements ?? raw.highlights),
+    startDate: asString(raw.start_date ?? raw.startDate).slice(0, 10),
+    endDate: raw.end_date || raw.endDate ? asString(raw.end_date ?? raw.endDate).slice(0, 10) : "",
+    isCurrent: Boolean(raw.is_current ?? raw.isCurrent),
   }
 }
 
@@ -289,6 +292,12 @@ export function mapSettings(raw: Record<string, unknown> | null): {
   }
 }
 
+export function publicationStatus(value: unknown): ContentStatus {
+  const raw = asString(value, "published")
+  if (raw === "draft" || raw === "unpublished" || raw === "published") return raw
+  return "published"
+}
+
 export function buildPortfolioContent(parts: {
   projects: Record<string, unknown>[]
   experiences: Record<string, unknown>[]
@@ -300,13 +309,31 @@ export function buildPortfolioContent(parts: {
     social_links: Record<string, unknown>[]
   } | null
   fallback: PortfolioContent
+  /** When a section came from the API, an empty list stays empty. */
+  loaded?: {
+    projects?: boolean
+    experiences?: boolean
+    skills?: boolean
+    notes?: boolean
+    site?: boolean
+  }
 }): PortfolioContent {
   const site = parts.site
   const mappedSettings = mapSettings(site?.settings ?? null)
   const aboutData = mapAbout(site?.about ?? null)
+  const loaded = parts.loaded ?? {}
+  const choose = <T,>(fromApi: boolean | undefined, items: T[], fallback: T[]) =>
+    fromApi ? items : items.length ? items : fallback
+
   const socialLinks = (site?.social_links ?? []).map((item, index) => {
     const data = mapSocialLink(item)
-    return managed(data.id || `social-${index}`, data, index)
+    return managed(
+      data.id || `social-${index}`,
+      data,
+      Number(item.display_order ?? index),
+      publicationStatus(item.publication_status),
+      asString(item.updated_at),
+    )
   })
 
   const projects = parts.projects.map((item, index) => {
@@ -315,7 +342,7 @@ export function buildPortfolioContent(parts: {
       data.id || `project-${index}`,
       data,
       Number(item.display_order ?? index),
-      "published",
+      publicationStatus(item.publication_status),
       asString(item.updated_at),
     )
   })
@@ -326,7 +353,7 @@ export function buildPortfolioContent(parts: {
       data.id || `exp-${index}`,
       data,
       Number(item.display_order ?? index),
-      "published",
+      publicationStatus(item.publication_status),
       asString(item.updated_at),
     )
   })
@@ -337,7 +364,7 @@ export function buildPortfolioContent(parts: {
       data.id || `skill-${index}`,
       data,
       Number(item.display_order ?? index),
-      "published",
+      publicationStatus(item.publication_status),
       asString(item.updated_at),
     )
   })
@@ -348,26 +375,29 @@ export function buildPortfolioContent(parts: {
       data.id || `note-${index}`,
       data,
       Number(item.display_order ?? index),
-      "published",
+      publicationStatus(item.publication_status),
       asString(item.updated_at),
     )
   })
 
+  const siteStatus = publicationStatus(site?.settings?.publication_status)
+  const aboutStatus = publicationStatus(site?.about?.publication_status)
+
   return {
-    projects: projects.length ? projects : parts.fallback.projects,
-    experiences: experiences.length ? experiences : parts.fallback.experiences,
-    skills: skills.length ? skills : parts.fallback.skills,
-    notes: notes.length ? notes : parts.fallback.notes,
-    socialLinks: socialLinks.length ? socialLinks : parts.fallback.socialLinks,
+    projects: choose(loaded.projects, projects, parts.fallback.projects),
+    experiences: choose(loaded.experiences, experiences, parts.fallback.experiences),
+    skills: choose(loaded.skills, skills, parts.fallback.skills),
+    notes: choose(loaded.notes, notes, parts.fallback.notes),
+    socialLinks: choose(loaded.site, socialLinks, parts.fallback.socialLinks),
     about: site?.about
-      ? managed("about", aboutData, 0, "published", asString(site.about.updated_at))
+      ? managed("about", aboutData, 0, aboutStatus, asString(site.about.updated_at))
       : parts.fallback.about,
     contact: site?.settings
       ? managed(
           "contact",
           mappedSettings.contact,
           0,
-          "published",
+          siteStatus,
           asString(site.settings.updated_at),
         )
       : parts.fallback.contact,
@@ -376,7 +406,7 @@ export function buildPortfolioContent(parts: {
           "resume",
           mappedSettings.resume,
           0,
-          "published",
+          siteStatus,
           asString(site.settings.updated_at),
         )
       : parts.fallback.resume,
@@ -385,7 +415,7 @@ export function buildPortfolioContent(parts: {
           "settings",
           mappedSettings.settings,
           0,
-          "published",
+          siteStatus,
           asString(site.settings.updated_at),
         )
       : parts.fallback.settings,

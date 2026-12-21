@@ -1,8 +1,12 @@
 import type { ApiResult } from "../types"
 
-const DEFAULT_BASE =
-  (import.meta as ImportMeta & { env?: Record<string, string> }).env
-    ?.VITE_API_BASE_URL ?? "http://127.0.0.1:8000/api/v1"
+const configuredBase = (
+  import.meta as ImportMeta & { env?: Record<string, string> }
+).env?.VITE_API_BASE_URL
+
+// Same-origin `/api` is proxied to Django in Vite and can be routed the
+// same way in production. An absolute URL is for a separate API host.
+const DEFAULT_BASE = configuredBase?.trim() || "/api/v1"
 
 export type ApiEventHandler = (event: {
   method: string
@@ -10,10 +14,23 @@ export type ApiEventHandler = (event: {
   status: number
   message: string
   ok: boolean
+  title?: string
   data?: unknown
 }) => void
 
 let onApiEvent: ApiEventHandler | null = null
+let csrfToken = ""
+
+export function setCsrfToken(token: string) {
+  csrfToken = token
+}
+
+export function getCsrfToken() {
+  if (csrfToken) return csrfToken
+  if (typeof document === "undefined") return ""
+  const match = document.cookie.match(/(?:^|; )csrftoken=([^;]+)/)
+  return match ? decodeURIComponent(match[1]) : ""
+}
 
 export function setApiEventHandler(handler: ApiEventHandler | null) {
   onApiEvent = handler
@@ -64,25 +81,35 @@ function extractErrors(payload: unknown): Record<string, string[]> | undefined {
   return Object.keys(errors).length ? errors : undefined
 }
 
+export interface ApiRequestOptions extends RequestInit {
+  notify?: { title: string; message: string }
+}
+
 export async function apiRequest<T>(
   path: string,
-  options: RequestInit = {},
+  options: ApiRequestOptions = {},
 ): Promise<ApiResult<T>> {
   const method = (options.method ?? "GET").toUpperCase()
   const url = `${getApiBaseUrl()}${path.startsWith("/") ? path : `/${path}`}`
+  const { notify, ...request } = options
 
-  const headers = new Headers(options.headers)
-  if (options.body && !headers.has("Content-Type")) {
+  const headers = new Headers(request.headers)
+  const isForm = typeof FormData !== "undefined" && request.body instanceof FormData
+  if (request.body && !isForm && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json")
   }
   headers.set("Accept", "application/json")
+  if (!["GET", "HEAD", "OPTIONS", "TRACE"].includes(method)) {
+    const token = getCsrfToken()
+    if (token) headers.set("X-CSRFToken", token)
+  }
 
   let status = 0
   let payload: unknown = null
 
   try {
     const response = await fetch(url, {
-      ...options,
+      ...request,
       headers,
       credentials: "include",
     })
@@ -110,11 +137,18 @@ export async function apiRequest<T>(
       errors: ok ? undefined : extractErrors(payload),
     }
 
+    const bodyToken =
+      payload && typeof payload === "object"
+        ? (payload as { csrfToken?: unknown }).csrfToken
+        : undefined
+    if (typeof bodyToken === "string" && bodyToken) setCsrfToken(bodyToken)
+
     onApiEvent?.({
       method,
       path,
       status,
-      message,
+      message: notify && ok ? notify.message : message,
+      title: notify?.title,
       ok,
       data: payload,
     })

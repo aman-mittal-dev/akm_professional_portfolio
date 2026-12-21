@@ -1,4 +1,6 @@
-import { useMemo, useState, type FormEvent } from "react"
+import { useEffect, useMemo, useState, type FormEvent } from "react"
+import { deleteMedia, fetchMedia, uploadMedia } from "../api/admin"
+import { fetchSession, login, logout, type Operator } from "../api/auth"
 import { useContent } from "../context/ContentContext"
 import type {
   ContentStatus,
@@ -17,7 +19,7 @@ type CollectionKey = "projects" | "skills" | "experiences" | "notes" | "socialLi
 interface FieldDefinition {
   key: string
   label: string
-  type?: "text" | "textarea" | "select" | "list"
+  type?: "text" | "textarea" | "select" | "list" | "date" | "checkbox"
   options?: { label: string; value: string }[]
   required?: boolean
   hint?: string
@@ -139,7 +141,9 @@ const fields: Record<CollectionKey, FieldDefinition[]> = {
   experiences: [
     { key: "role", label: "Role", required: true },
     { key: "company", label: "Company", required: true },
-    { key: "duration", label: "Duration", required: true },
+    { key: "startDate", label: "Start date", type: "date", required: true },
+    { key: "endDate", label: "End date", type: "date" },
+    { key: "isCurrent", label: "Current role", type: "checkbox" },
     {
       key: "type",
       label: "Engagement",
@@ -203,6 +207,9 @@ function createDefaults(
       role: "",
       company: "",
       duration: "",
+      startDate: "",
+      endDate: "",
+      isCurrent: false,
       type: "fulltime",
       technologies: [],
       responsibilities: [],
@@ -243,18 +250,51 @@ function getSubtitle(collection: CollectionKey, data: Record<string, unknown>) {
 }
 
 export default function AdminApp() {
-  const [entered, setEntered] = useState(false)
-  if (!entered) return <AdminLogin onEnter={() => setEntered(true)} />
-  return <AdminShell onExit={() => setEntered(false)} />
+  const [operator, setOperator] = useState<Operator | null>(null)
+  const [checking, setChecking] = useState(true)
+
+  useEffect(() => {
+    let active = true
+    void fetchSession().then((session) => {
+      if (!active) return
+      setOperator(session)
+      setChecking(false)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  if (checking) {
+    return (
+      <main className="admin-login">
+        <section className="admin-login-card">
+          <p>Checking the admin session…</p>
+        </section>
+      </main>
+    )
+  }
+  if (!operator) return <AdminLogin onEnter={setOperator} />
+  return <AdminShell operator={operator} onExit={() => setOperator(null)} />
 }
 
-function AdminLogin({ onEnter }: { onEnter: () => void }) {
-  const [email, setEmail] = useState("admin@portfolio.local")
-  const [password, setPassword] = useState("prototype")
+function AdminLogin({ onEnter }: { onEnter: (operator: Operator) => void }) {
+  const [username, setUsername] = useState("")
+  const [password, setPassword] = useState("")
+  const [error, setError] = useState("")
+  const [pending, setPending] = useState(false)
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault()
-    onEnter()
+    setPending(true)
+    setError("")
+    const result = await login(username.trim(), password)
+    setPending(false)
+    if (!result.ok || !result.data?.authenticated) {
+      setError(result.message || "Sign-in failed.")
+      return
+    }
+    onEnter(result.data)
   }
 
   return (
@@ -275,22 +315,13 @@ function AdminLogin({ onEnter }: { onEnter: () => void }) {
             Manage the content and presentation of your developer portfolio.
           </p>
         </div>
-        <div className="prototype-notice">
-          <Icon name="clock" size={17} />
-          <p>
-            <strong>Frontend prototype</strong>
-            <span>
-              This screen does not authenticate. Changes are temporary and reset
-              on refresh.
-            </span>
-          </p>
-        </div>
         <form onSubmit={submit} className="admin-form-stack">
-          <FormControl label="Email address">
+          <FormControl label="Username">
             <input
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-              type="email"
+              value={username}
+              onChange={(event) => setUsername(event.target.value)}
+              autoComplete="username"
+              required
             />
           </FormControl>
           <FormControl label="Password">
@@ -298,10 +329,17 @@ function AdminLogin({ onEnter }: { onEnter: () => void }) {
               value={password}
               onChange={(event) => setPassword(event.target.value)}
               type="password"
+              autoComplete="current-password"
+              required
             />
           </FormControl>
-          <button className="admin-primary wide" type="submit">
-            Enter prototype <Icon name="external" size={16} />
+          {error && (
+            <p className="admin-form-error" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="admin-primary wide" type="submit" disabled={pending}>
+            {pending ? "Signing in…" : "Sign in"} <Icon name="external" size={16} />
           </button>
         </form>
         <a className="back-to-site" href="/">
@@ -312,11 +350,22 @@ function AdminLogin({ onEnter }: { onEnter: () => void }) {
   )
 }
 
-function AdminShell({ onExit }: { onExit: () => void }) {
+function AdminShell({
+  operator,
+  onExit,
+}: {
+  operator: Operator
+  onExit: () => void
+}) {
+  const { refreshStudio, ready, source } = useContent()
   const [view, setView] = useState<ViewKey>("overview")
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const currentLabel =
     navigation.find((item) => item.key === view)?.label ?? "Overview"
+
+  useEffect(() => {
+    void refreshStudio()
+  }, [refreshStudio])
 
   const navigate = (next: ViewKey) => {
     setView(next)
@@ -364,14 +413,17 @@ function AdminShell({ onExit }: { onExit: () => void }) {
           <div className="admin-profile">
             <span>AM</span>
             <p>
-              <strong>Aman Kumar Mittal</strong>
+              <strong>{operator.username}</strong>
               <small>Site administrator</small>
             </p>
           </div>
           <button
             className="icon-button"
-            onClick={onExit}
-            title="Exit prototype"
+            onClick={() => {
+              void logout().finally(onExit)
+            }}
+            title="Sign out"
+            type="button"
           >
             <Icon name="logout" />
           </button>
@@ -400,8 +452,8 @@ function AdminShell({ onExit }: { onExit: () => void }) {
             </div>
           </div>
           <div className="topbar-actions">
-            <span className="local-pill">
-              <span /> Local mock state
+            <span className={`local-pill ${source === "api" ? "live" : ""}`}>
+              <span /> {source === "api" ? "Saved to database" : "Waiting for API"}
             </span>
             <a className="admin-secondary" href="/" target="_blank">
               View site <Icon name="external" size={15} />
@@ -409,6 +461,7 @@ function AdminShell({ onExit }: { onExit: () => void }) {
           </div>
         </header>
         <div className="admin-content">
+          {!ready && <p className="admin-form-error">Loading content from the database…</p>}
           {view === "overview" && <Overview onNavigate={navigate} />}
           {([
             "projects",
@@ -417,7 +470,7 @@ function AdminShell({ onExit }: { onExit: () => void }) {
             "notes",
             "socialLinks",
           ] as ViewKey[]).includes(view) && (
-            <CollectionManager collection={view as CollectionKey} />
+            <CollectionManager key={view} collection={view as CollectionKey} />
           )}
           {view === "about" && <SingletonEditor type="about" />}
           {view === "resume" && <SingletonEditor type="resume" />}
@@ -473,8 +526,8 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
     <>
       <PageHeading
         eyebrow="Workspace overview"
-        title="Good morning, Alex."
-        description="Here’s a clear view of your portfolio content and publishing workflow."
+        title="Studio overview"
+        description="Published items appear on the public portfolio. Drafts and unpublished records stay in the studio until you publish them."
       />
       <div className="stat-grid">
         {stats.map((stat) => (
@@ -492,7 +545,7 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
         <section className="admin-panel">
           <PanelHeading
             title="Recently updated"
-            detail="Latest changes in this local session"
+            detail="Latest records stored in the database"
           />
           <div className="recent-list">
             {recent.map((item) => {
@@ -516,7 +569,7 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
                   </span>
                   <p>
                     <strong>{title}</strong>
-                    <small>Edited in mock content</small>
+                    <small>Stored in the database</small>
                   </p>
                   <StatusBadge status={item.status} />
                 </div>
@@ -530,7 +583,7 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
             detail="Jump into common content tasks"
           />
           <div className="quick-actions">
-            <button onClick={() => onNavigate("projects")}>
+            <button type="button" onClick={() => onNavigate("projects")}>
               <span>
                 <Icon name="plus" />
               </span>
@@ -540,7 +593,7 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
               </p>
               <Icon name="external" size={15} />
             </button>
-            <button onClick={() => onNavigate("notes")}>
+            <button type="button" onClick={() => onNavigate("notes")}>
               <span>
                 <Icon name="edit" />
               </span>
@@ -550,7 +603,7 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
               </p>
               <Icon name="external" size={15} />
             </button>
-            <button onClick={() => onNavigate("settings")}>
+            <button type="button" onClick={() => onNavigate("settings")}>
               <span>
                 <Icon name="settings" />
               </span>
@@ -565,12 +618,12 @@ function Overview({ onNavigate }: { onNavigate: (view: ViewKey) => void }) {
       </div>
       <section className="admin-panel prototype-panel">
         <div>
-          <span className="panel-accent">API-connected architecture</span>
-          <h3>Ready for your custom backend</h3>
+          <span className="panel-accent">Database-backed studio</span>
+          <h3>Edits publish to the portfolio</h3>
           <p>
-            The UI currently reads from API-backed public content plus temporary studio
-            state. The service layer is configured through{" "}
-            <code>VITE_API_BASE_URL</code> for future integration.
+            Saving a record writes it to PostgreSQL. Published records show on the
+            public site, and open portfolio tabs receive a notification when content
+            changes.
           </p>
         </div>
         <span className="api-route">/api/v1/content</span>
@@ -593,6 +646,16 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
     useState<ManagedContent<Record<string, unknown>> | null>(null)
   const [deleting, setDeleting] =
     useState<ManagedContent<Record<string, unknown>> | null>(null)
+  const [saving, setSaving] = useState(false)
+  const counts = useMemo(
+    () => ({
+      all: list.length,
+      published: list.filter((item) => item.status === "published").length,
+      draft: list.filter((item) => item.status === "draft").length,
+      unpublished: list.filter((item) => item.status === "unpublished").length,
+    }),
+    [list],
+  )
   const filtered = useMemo(
     () =>
       list.filter((item) => {
@@ -603,11 +666,13 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
     [list, filter, search],
   )
 
-  const save = (data: Record<string, unknown>, status: ContentStatus) => {
+  const save = async (data: Record<string, unknown>, status: ContentStatus) => {
+    setSaving(true)
+    let ok = false
     if (editing === "new") {
-      const id = `${collection}-${Date.now()}`
+      const id = "new"
       const base = createDefaults(collection, id)
-      addItem(collection, {
+      ok = await addItem(collection, {
         id,
         status,
         order: list.length,
@@ -615,9 +680,10 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
         data: { ...base, ...data },
       } as ManagedContent<never>)
     } else if (editing) {
-      updateItem(collection, editing.id, data, status)
+      ok = await updateItem(collection, editing.id, { ...editing.data, ...data }, status)
     }
-    setEditing(null)
+    setSaving(false)
+    if (ok) setEditing(null)
   }
 
   return (
@@ -628,7 +694,7 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
           title={meta.title}
           description={meta.description}
         />
-        <button className="admin-primary" onClick={() => setEditing("new")}>
+        <button className="admin-primary" type="button" onClick={() => setEditing("new")}>
           <Icon name="plus" size={16} /> Add {meta.singular}
         </button>
       </div>
@@ -664,7 +730,9 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
             <span>Order</span>
             <span>Actions</span>
           </div>
-          {filtered.map((item, index) => (
+          {filtered.map((item) => {
+            const position = list.findIndex((entry) => entry.id === item.id)
+            return (
             <div className="table-row" key={item.id}>
               <div className="table-identity">
                 <span className="table-icon">
@@ -685,28 +753,31 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
               </span>
               <div className="reorder-actions">
                 <button
-                  disabled={index === 0}
-                  onClick={() => moveItem(collection, item.id, -1)}
+                  type="button"
+                  disabled={position <= 0}
+                  onClick={() => void moveItem(collection, item.id, -1)}
                   aria-label="Move up"
                 >
                   <Icon name="arrowUp" size={15} />
                 </button>
                 <button
-                  disabled={index === filtered.length - 1}
-                  onClick={() => moveItem(collection, item.id, 1)}
+                  type="button"
+                  disabled={position === list.length - 1 || position < 0}
+                  onClick={() => void moveItem(collection, item.id, 1)}
                   aria-label="Move down"
                 >
                   <Icon name="arrowDown" size={15} />
                 </button>
               </div>
               <div className="row-actions">
-                <button onClick={() => setPreview(item)} title="Preview">
+                <button type="button" onClick={() => setPreview(item)} title="Preview">
                   <Icon name="eye" size={16} />
                 </button>
-                <button onClick={() => setEditing(item)} title="Edit">
+                <button type="button" onClick={() => setEditing(item)} title="Edit">
                   <Icon name="edit" size={16} />
                 </button>
                 <button
+                  type="button"
                   className="danger"
                   onClick={() => setDeleting(item)}
                   title="Delete"
@@ -715,12 +786,17 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
                 </button>
               </div>
             </div>
-          ))}
+            )
+          })}
           {filtered.length === 0 && (
             <div className="empty-state">
               <Icon name="search" />
-              <strong>No content found</strong>
-              <p>Try another search or status filter.</p>
+              <strong>No {filter === "all" ? "content" : filter} items</strong>
+              <p>
+                {filter === "all"
+                  ? "Add a record, or clear the search."
+                  : `Nothing is marked ${filter}. Choose All to see every record.`}
+              </p>
             </div>
           )}
         </div>
@@ -731,6 +807,7 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
           item={editing}
           onClose={() => setEditing(null)}
           onSave={save}
+          saving={saving}
         />
       )}
       {preview && (
@@ -747,11 +824,12 @@ function CollectionManager({ collection }: { collection: CollectionKey }) {
       {deleting && (
         <ConfirmDialog
           title={`Delete “${getTitle(collection, deleting.data)}”?`}
-          description="This removes the item from temporary local state. Refreshing the browser restores the original mock data."
+          description="This permanently removes the record from the database. The public portfolio updates if the item was published."
           onCancel={() => setDeleting(null)}
           onConfirm={() => {
-            deleteItem(collection, deleting.id)
-            setDeleting(null)
+            void deleteItem(collection, deleting.id).then((ok) => {
+              if (ok) setDeleting(null)
+            })
           }}
         />
       )}
@@ -764,11 +842,13 @@ function ContentEditor({
   item,
   onClose,
   onSave,
+  saving = false,
 }: {
   collection: CollectionKey
   item: ManagedContent<Record<string, unknown>> | "new"
   onClose: () => void
   onSave: (data: Record<string, unknown>, status: ContentStatus) => void
+  saving?: boolean
 }) {
   const initial =
     item === "new" ? createDefaults(collection, "preview") : item.data
@@ -835,13 +915,6 @@ function ContentEditor({
           </button>
         </div>
         <div className="editor-body">
-          <div className="prototype-inline">
-            <Icon name="clock" size={16} />
-            <span>
-              Changes are held in local memory only and will reset when this
-              page refreshes.
-            </span>
-          </div>
           <div className="editor-fields">
             {fields[collection].map((field) => (
               <FormControl
@@ -849,7 +922,25 @@ function ContentEditor({
                 label={field.label}
                 hint={field.hint}
               >
-                {field.type === "textarea" ? (
+                {field.type === "checkbox" ? (
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form[field.key])}
+                    onChange={(event) =>
+                      setForm((current) => ({
+                        ...current,
+                        [field.key]: event.target.checked,
+                      }))
+                    }
+                  />
+                ) : field.type === "date" ? (
+                  <input
+                    type="date"
+                    value={String(form[field.key] ?? "").slice(0, 10)}
+                    onChange={(event) => setValue(field, event.target.value)}
+                    required={field.required && !(field.key === "endDate" && form.isCurrent)}
+                  />
+                ) : field.type === "textarea" ? (
                   <textarea
                     value={
                       Array.isArray(form[field.key])
@@ -902,8 +993,14 @@ function ContentEditor({
           <button type="button" className="admin-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="submit" className="admin-primary">
-            {status === "published" ? "Publish changes" : "Save as draft"}{" "}
+          <button type="submit" className="admin-primary" disabled={saving}>
+            {saving
+              ? "Saving…"
+              : status === "published"
+                ? "Publish changes"
+                : status === "unpublished"
+                  ? "Save as unpublished"
+                  : "Save as draft"}{" "}
             <Icon name="check" size={16} />
           </button>
         </div>

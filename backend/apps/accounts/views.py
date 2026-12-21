@@ -42,6 +42,7 @@ class LoginView(APIView):
             request.data.get("username", ""),
             request.data.get("password", ""),
         )
+        print("User:- ",user)
         if user is None:
             return Response({"detail": INVALID_LOGIN}, status=400)
         login(request, user)

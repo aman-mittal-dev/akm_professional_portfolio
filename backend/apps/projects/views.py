@@ -8,6 +8,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from apps.common.choices import PublicationStatus
+from apps.common.ordering import DisplayOrderMixin
 from apps.projects.models import Project, ProjectTechnology, Technology
 from apps.projects.serializers import (
     AdminProjectSerializer,
@@ -45,7 +46,7 @@ class PublicProjectViewSet(viewsets.ReadOnlyModelViewSet):
         return queryset
 
 
-class AdminProjectViewSet(viewsets.ModelViewSet):
+class AdminProjectViewSet(DisplayOrderMixin, viewsets.ModelViewSet):
     serializer_class = AdminProjectSerializer
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["title", "short_description", "role"]

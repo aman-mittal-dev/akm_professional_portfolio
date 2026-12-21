@@ -3,6 +3,12 @@ import type { ApiResult, PortfolioContent } from "../types"
 import { apiRequest, unwrapList } from "./client"
 import { buildPortfolioContent } from "./mappers"
 
+export async function fetchRevision(): Promise<
+  ApiResult<{ revision: string; updated_at?: string | null; message?: string }>
+> {
+  return apiRequest("/revision/")
+}
+
 export async function fetchHealth(): Promise<
   ApiResult<{ status: string; database?: string }>
 > {
@@ -54,6 +60,13 @@ export async function fetchPortfolioContent(): Promise<
       : [],
     site: site.ok && site.data ? site.data : null,
     fallback: mockPortfolioContent,
+    loaded: {
+      projects: projects.ok,
+      experiences: experiences.ok,
+      skills: skills.ok,
+      notes: notes.ok,
+      site: site.ok,
+    },
   })
 
   const failed = [projects, experiences, skills, notes, site].filter(

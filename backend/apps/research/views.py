@@ -5,6 +5,7 @@ from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.permissions import AllowAny
 
 from apps.common.choices import PublicationStatus
+from apps.common.ordering import DisplayOrderMixin
 from apps.research.models import EngineeringNote
 from apps.research.serializers import (
     AdminNoteSerializer,
@@ -32,7 +33,7 @@ class PublicNoteViewSet(viewsets.ReadOnlyModelViewSet):
         return PublicNoteListSerializer
 
 
-class AdminNoteViewSet(viewsets.ModelViewSet):
+class AdminNoteViewSet(DisplayOrderMixin, viewsets.ModelViewSet):
     serializer_class = AdminNoteSerializer
     queryset = EngineeringNote.objects.all()
     filter_backends = [SearchFilter, OrderingFilter]
